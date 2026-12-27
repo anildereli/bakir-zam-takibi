@@ -1,0 +1,15 @@
+name: Zam kaydı
+description: Yeni zam ekler, var olanı düzeltir veya siler. Yalnızca depo sahibinin formu işlenir.
+title: Zam kaydı
+body:
+  - type: input
+    id: tarih
+    attributes: {label: Zam tarihi, placeholder: 20.01.2026}
+    validations: {required: true}
+  - type: input
+    id: oran
+    attributes: {label: Zam oranı (%), placeholder: "12,5"}
+  - type: input
+    id: islem
+    attributes: {label: İşlem, description: "zam, sil veya başlangıç", value: zam}
+    validations: {required: true}

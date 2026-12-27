@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Bakır zam takibi</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#231712;--mut:#6d5a51;--line:#e6dbd5;--soft:#f8f1ed;--head:#8f3a1a;--cu:#c4552a;--zam:#1f6fb5;--bg:#fff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1080px;margin:auto;padding-inline:max(16px,4vw)}
+header{background:var(--head);color:#fff;padding-block:22px 30px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.bar>div{display:flex;gap:8px;flex-wrap:wrap}
+h1{font-size:18px;font-weight:600;margin:0}h2{font-size:22px;line-height:1.2;margin:0 0 14px}h3{font-size:18px;margin:0}
+#karar{font-size:clamp(28px,5vw,44px);line-height:1.08;font-weight:700;margin:26px 0 8px;max-width:24ch;text-wrap:balance}
+header p{margin:0}#alt{color:#fbe6dc}.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.figs b{display:block;font-size:clamp(22px,4.6vw,38px);line-height:1.1}.figs span{font-size:14px;color:#fbe6dc}
+main section{padding-block:28px;border-bottom:1px solid var(--line)}main section:last-child{border:0}
+button,input{font:inherit;font-size:16px;min-height:44px;border-radius:6px;border:1px solid var(--line);padding:8px 12px;background:var(--bg);color:var(--ink)}
+input{width:100%;border-color:var(--mut);margin-top:4px}button{cursor:pointer;font-weight:600}button:disabled{opacity:.55}
+:focus-visible{outline:3px solid var(--zam);outline-offset:2px}.ana{background:var(--head);color:#fff;border-color:var(--head)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}label{font-size:14px;font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}#msg{margin:12px 0 0}.err{color:#a81f1f;font-weight:600}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin:8px 0}.key i{display:inline-block;width:18px;height:3px;margin-right:6px;vertical-align:middle;print-color-adjust:exact}
+svg{display:block;width:100%;height:270px}svg text{fill:var(--mut);font-size:13px}
+article{padding-block:16px;border-top:1px solid var(--line);break-inside:avoid}.meta,.note{font-size:14px;color:var(--mut);margin:4px 0 0;max-width:75ch}.res{font-weight:600;margin:8px 0 0}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;margin-top:10px}
+.m{display:grid;grid-template-columns:56px minmax(0,1fr) 72px;gap:8px;align-items:center;font-size:14px;margin-top:5px}.m div{height:12px;background:var(--soft)}.m i{display:block;height:100%;border-radius:0 4px 4px 0;print-color-adjust:exact;-webkit-print-color-adjust:exact}.m b{text-align:right}a{color:inherit}
+@media print{button,#form{display:none!important}main section{padding-block:16px}}
+</style></head><body>
+<header><div class="in"><div class="bar"><h1 id="ad">Bakır zam takibi</h1><button id="yaz" type="button">Yazdır veya PDF</button></div>
+<p id="karar">Yükleniyor…</p><p id="alt"></p><div class="figs" id="figs"></div></div></header>
+<main class="in" id="ana" hidden>
+<section><h2 id="bugunb">Bugünkü bakır</h2><p id="bugun" style="margin:0;max-width:70ch"></p></section>
+<section id="form"><h2 id="fb">Zam geldi, karşılaştır</h2><form novalidate id="f"><div class="grid">
+<label id="ltar"><span id="tarad">Zam tarihi</span><input id="tarih" type="date"></label><label id="lpct">Gelen zam oranı (%)<input id="pct" inputmode="decimal" placeholder="örn. 12,5" autocomplete="off"></label>
+</div>
+<div class="row"><button class="ana" id="kay">GitHub’da onayla ve kaydet</button><button type="button" id="vaz" hidden>Vazgeç</button></div>
+<p class="note">Dolu bir GitHub formu açılır, onu göndermeniz yeterlidir. O günün bakır fiyatı otomatik alınır, sayfa birkaç dakika içinde yenilenir. Yalnızca sayfa sahibinin formu kaydedilir.</p></form><p id="msg" role="status"></p></section>
+<section id="gs"><div class="bar"><h2>Başlangıçtan bugüne artış</h2><div class="seg"><button id="cE" type="button">Euro ile</button><button id="cD" type="button">Dolar ile</button></div></div>
+<div class="key"><span><i style="background:var(--cu)"></i>Bakır fiyatı</span><span><i style="background:var(--zam)"></i>Toplam zam</span></div><svg id="svg" role="img" aria-label="Bakır artışı ve toplam zam"></svg><p id="yorum" style="max-width:70ch"></p></section>
+<section><h2>Kayıtlar</h2><div id="liste"></div><p class="note">Zamlar bileşik hesaplanır: %10 ve ardından %10 zam, toplam %21 eder. Motor maliyeti yalnızca bakırdan oluşmadığı için karşılaştırma bir göstergedir.</p>
+<p class="note">Kaynak: LME bakır peşin uzlaşma fiyatı ve Avrupa Merkez Bankası euro/dolar kuru, <a href="https://www.westmetall.com/en/markdaten.php" target="_blank" rel="noopener">Westmetall</a>.</p></section>
+</main>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nf=(n,d=1)=>n.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d}),p=n=>(n<-.05?'−':'')+'%'+nf(Math.abs(n)),gun=s=>s.split('-').reverse().join('.');
+const dir=n=>Math.abs(n)<.05?'değişmedi':p(Math.abs(n))+(n>0?' arttı':' düştü');
+const fark=(a,b)=>Math.abs(a-b)<.05?'ile aynı':nf(Math.abs(a-b))+' puan '+(a>b?'üstünde':'altında');
+let V=null,euro=true,duz=null;
+const g=(x,y,e)=>((e?x.usd/x.eur:x.usd)/(e?y.usd/y.eur:y.usd)-1)*100;
+const say=(t,e)=>{$('msg').textContent=t;$('msg').className=e?'err':''};
+const hesap=()=>{const a=[...V.kayit].sort((x,y)=>y.bas-x.bas||x.tarih.localeCompare(y.tarih)),b=a[0];let k=1;return!b||!b.bas?[]:a.map((r,i)=>{const q=a[i-1]||r;k*=1+r.pct/100;return{...r,onE:g(r,q,1),onD:g(r,q,0),on:g(r,q,euro),top:g(r,b,euro),tE:g(r,b,1),tD:g(r,b,0),zT:(k-1)*100}})};
+function ciz(){
+ const c=hesap(),b=c[0],l=c.at(-1),s=V.son,ol=euro?'euro':'dolar';$('ana').hidden=false;$('ad').textContent=V.baslik+' · bakır zam takibi';
+ $('cE').setAttribute('aria-pressed',euro);$('cD').setAttribute('aria-pressed',!euro);$('tarih').max=V.bugun;
+ if(!b){$('karar').textContent='Başlangıç kaydı bulunamadı';return}
+ const z=c.length>1,d=l.zT-l.top;$('gs').hidden=!z;
+ $('karar').textContent=!z?'Henüz zam kaydı yok':Math.abs(d)<.05?'Zamlar bakırla aynı hızda':'Zamlar bakır artışının '+fark(l.zT,l.top);
+ $('alt').textContent=gun(b.tarih)+(z?' – '+gun(l.tarih):'')+', '+ol+' bazında';
+ $('figs').innerHTML=(z?[[p(l.top),'Bakır artışı'],[p(l.zT),'Toplam zam'],[c.length-1,'Kayıtlı zam']]:[]).map(x=>'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
+ $('bugunb').textContent=s?'Bakır '+nf(s.usd/s.eur,0)+' EUR/ton':'Güncel bakır fiyatı';
+ $('bugun').textContent=s?gun(s.gun)+' fiyatı: '+nf(s.usd,0)+' USD/ton, 1 euro '+nf(s.eur,4)+' dolar. '+(z?'Son zamdan bu yana euro ile '+dir(g(s,l,1))+', dolar ile '+dir(g(s,l,0))+'. ':'')+'Başlangıçtan bu yana euro ile '+dir(g(s,b,1))+', dolar ile '+dir(g(s,b,0))+'.':'Güncel fiyat şu anda alınamadı. Kayıtlı fiyatlar aşağıda.';
+ if(z){const k=(l.eur/b.eur-1)*100;$('yorum').textContent='Son zam tarihine kadar bakır euro ile '+dir(l.tE)+', dolar ile '+dir(l.tD)+'. Euro dolara karşı '+(Math.abs(k)<.05?'değişmedi':p(Math.abs(k))+(k<0?' değer kaybetti':' değer kazandı'))+'. Toplam '+p(l.zT)+' zam, bakır artışının euro bazında '+fark(l.zT,l.tE)+', dolar bazında '+fark(l.zT,l.tD)+'.'}
+ const cb=(n,v,m,r)=>'<div class="m"><span>'+n+'</span><div><i style="width:'+Math.max(0,v)/m*100+'%;background:var(--'+r+')"></i></div><b>'+p(v)+'</b></div>';
+ $('liste').innerHTML=[...c].reverse().map(r=>{const m=Math.max(1,r.on,r.top,r.pct,r.zT);return'<article><div class="bar"><h3>'+gun(r.tarih)+' · '+(r.bas?'Başlangıç':p(r.pct)+(r.pct<0?' indirim':' zam'))+'</h3><div><button type="button" data-b="'+(r.bas?1:0)+'" data-e="'+esc(r.tarih)+'">Düzenle</button>'+(r.bas?'':'<button type="button" data-s="'+esc(r.tarih)+'">Sil</button>')+'</div></div><p class="meta">Bakır '+nf(r.usd,0)+' USD/ton · '+nf(r.usd/r.eur,0)+' EUR/ton · 1 euro '+nf(r.eur,4)+' dolar'+(r.gun!==r.tarih?' · fiyat günü '+gun(r.gun):'')+'</p>'+(r.bas?'':'<div class="pair"><div><b>Önceki kayda göre</b>'+cb('Bakır',r.on,m,'cu')+cb('Zam',r.pct,m,'zam')+'</div><div><b>Başlangıca göre</b>'+cb('Bakır',r.top,m,'cu')+cb('Zam',r.zT,m,'zam')+'</div></div><p class="res">Bu zam, bakırdaki değişim'+(Math.abs(r.pct-r.on)<.05?'le aynı':'in '+fark(r.pct,r.on))+'. Bakır euro ile '+dir(r.onE)+', dolar ile '+dir(r.onD)+'.</p>')+'</article>'}).join('');
+ grafik(c,b,l);
+}
+function grafik(c,b,l){
+ if(c.length<2)return;const W=$('svg').clientWidth,H=270;if(!W)return;
+ const n=[...c.map(r=>({t:r.tarih,c:r.top,z:r.zT}))];if(V.son&&V.son.gun>l.tarih)n.push({t:V.son.gun,c:g(V.son,b,euro),z:l.zT});
+ const t0=Date.parse(n[0].t),t1=Date.parse(n.at(-1).t),al=n.flatMap(r=>[r.c,r.z]);let lo=Math.min(0,...al),hi=Math.max(5,...al);
+ const h=(hi-lo)/4,e=10**Math.floor(Math.log10(h)),st=[1,2,5,10].map(x=>x*e).find(x=>x>=h);lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
+ const X=r=>50+(Date.parse(r.t)-t0)/((t1-t0)||1)*(W-70),Y=v=>H-32-(v-lo)/(hi-lo)*(H-48);let s='';
+ for(let v=lo;v<=hi+st/2;v+=st)s+='<line x1="50" x2="'+(W-20)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="42" y="'+(Y(v)+4)+'" text-anchor="end">'+(v<0?'−':'')+'%'+nf(Math.abs(v),st<1?1:0)+'</text>';
+ s+='<text x="50" y="'+(H-8)+'">'+gun(n[0].t)+'</text><text x="'+(W-20)+'" y="'+(H-8)+'" text-anchor="end">'+gun(n.at(-1).t)+'</text>';
+ s+='<path fill="none" stroke="var(--cu)" stroke-width="2" d="'+n.map((r,i)=>(i?'L':'M')+X(r)+' '+Y(r.c)).join('')+'"/><path fill="none" stroke="var(--zam)" stroke-width="2" d="'+n.map((r,i)=>i?'H'+X(r)+'V'+Y(r.z):'M'+X(r)+' '+Y(r.z)).join('')+'"/>';
+ for(const r of n)for(const[k,v,a]of[['cu',r.c,'Bakır '],['zam',r.z,'Toplam zam ']])s+='<circle cx="'+X(r)+'" cy="'+Y(v)+'" r="5" fill="var(--'+k+')" stroke="#fff" stroke-width="2"><title>'+gun(r.t)+': '+a+p(v)+'</title></circle>';
+ $('svg').innerHTML=s;
+}
+const temiz=()=>{duz=null;$('tarih').value=$('pct').value='';$('lpct').hidden=$('ltar').hidden=false;$('vaz').hidden=true;$('fb').textContent='Zam geldi, karşılaştır';$('tarad').textContent='Zam tarihi'};
+// Kayıt, önceden doldurulmuş GitHub formuyla yapılır
+const gonder=(islem,t,o)=>{open('https://github.com/'+V.depo+'/issues/new?'+new URLSearchParams({template:'zam.yml',title:'Zam kaydı '+gun(t),tarih:gun(t),oran:o,islem}),'_blank','noopener');temiz();say('GitHub formu açıldı. Gönderdikten birkaç dakika sonra bu sayfaya dönün.')};
+$('f').onsubmit=e=>{e.preventDefault();const t=$('tarih').value,x=$('pct').value.replace(/[\s%]/g,'').replace(',','.'),bas=duz&&duz.bas;
+ if(!t)return say('Tarihi seçin.',1);if(!bas&&(!x||!isFinite(x)))return say('Zam oranını sayı olarak yazın, örneğin 12,5.',1);if(t>V.bugun)return say('Gelecek bir tarih girilemez.',1);const b=V.kayit.find(r=>r.bas);if(!bas&&b&&t<b.tarih)return say('Zam tarihi başlangıçtan önce olamaz.',1);
+ gonder(bas?'başlangıç':'zam',t,bas?'':x.replace('.',','))};
+$('liste').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.e){duz=V.kayit.find(r=>r.tarih===b.dataset.e&&r.bas===(b.dataset.b==='1'));$('tarih').value=duz.tarih;$('pct').value=duz.bas?'':String(duz.pct).replace('.',',');$('lpct').hidden=duz.bas;$('ltar').hidden=!duz.bas;$('vaz').hidden=false;$('fb').textContent='Kaydı düzenle';$('tarad').textContent=duz.bas?'Başlangıç tarihi':'Zam tarihi';say('');$('form').scrollIntoView();return}
+ if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Silmek için yeniden basın';setTimeout(()=>{delete b.dataset.ok;b.textContent='Sil'},4000);return}
+ gonder('sil',b.dataset.s,'')};
+$('vaz').onclick=()=>{temiz();say('')};$('cE').onclick=()=>{euro=true;ciz()};$('cD').onclick=()=>{euro=false;ciz()};$('yaz').onclick=()=>window.print();
+addEventListener('resize',()=>V&&ciz());
+const yukle=async()=>{try{const r=await fetch('veri.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const v=await r.json();v.bugun=new Intl.DateTimeFormat('en-CA').format(new Date());V=v;ciz()}catch{if(!V){$('karar').textContent='Kayıtlar açılamadı';$('alt').textContent='Sayfayı yenileyip yeniden deneyin.'}}};
+yukle();document.addEventListener('visibilitychange',()=>document.hidden||yukle());
+}</script></body></html>
