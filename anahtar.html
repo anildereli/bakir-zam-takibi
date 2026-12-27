@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Şifreli giriş kurulumu</title>
+<style>*{box-sizing:border-box}body{margin:0;color:#231712;background:#fff;font:17px/1.55 Archivo,system-ui,sans-serif}.in{max-width:720px;margin:auto;padding-inline:max(16px,4vw)}
+header{background:#8f3a1a;color:#fff;padding-block:28px}h1{font-size:clamp(28px,5vw,38px);line-height:1.1;margin:0 0 8px}header p{margin:0}
+ol{padding-left:1.3em}li{padding:0 0 22px 6px}li::marker{font-weight:700}h2{font-size:19px;margin:0}p,ul{margin:6px 0}
+button,input,.dug{font:inherit;min-height:46px;border-radius:6px;padding:9px 16px}input{width:100%;border:1px solid #6d5a51;margin-top:6px}button,.dug{display:inline-block;border:0;background:#8f3a1a;color:#fff;font-weight:600;cursor:pointer;text-decoration:none;margin-top:6px}button:disabled{opacity:.55}
+:focus-visible{outline:3px solid #1f6fb5;outline-offset:2px}#sifre{display:block;font-size:28px;font-weight:700;background:#f8f1ed;padding:14px;margin:8px 0;user-select:all;overflow-wrap:anywhere}.err{color:#a81f1f;font-weight:600}[hidden]{display:none!important}</style></head><body>
+<header><div class="in"><h1>Şifreli girişi açın</h1><p>Yalnızca sayfa sahibi içindir, bir kez yapılır.</p></div></header><main class="in"><ol style="margin-top:28px">
+<li><h2>GitHub’da anahtar oluşturun</h2><p><a class="dug" id="git" target="_blank" rel="noopener">GitHub’da anahtar sayfasını aç</a></p>
+<ul><li style="padding-bottom:4px"><b>Repository access:</b> “Only select repositories” deyip yalnızca <b id="depo">bakir-zam-takibi</b> deposunu seçin.</li><li style="padding-bottom:4px"><b>Permissions:</b> yalnızca <b>Issues: Read and write</b> olsun. Listede yoksa ekleyin.</li><li style="padding-bottom:4px">En altta <b>Generate token</b>’a basın ve <b>github_pat_</b> ile başlayan metni kopyalayın.</li></ul></li>
+<li><h2><label for="tok">Anahtarı buraya yapıştırın</label></h2><input id="tok" type="password" autocomplete="off" placeholder="github_pat_…"><p>Anahtar bu cihazda şifrelenir, açık hali hiçbir yere kaydedilmez. Kimseyle paylaşmayın.</p></li>
+<li><h2>Şifreyi oluşturun</h2><button id="kur" type="button">Şifre oluştur ve aç</button><p id="msg" role="status"></p>
+<div id="son" hidden><p>Zam girecek kişilere vereceğiniz şifre:</p><span id="sifre"></span><p>Şimdi not alın, bir daha gösterilmez. Kaybederseniz bu adımları yeniden yaparsınız.</p><p><a class="dug" href="./">Sayfaya dön</a></p></div></li></ol></main>
+<script>{
+const $=i=>document.getElementById(i),say=(t,e)=>{$('msg').textContent=t;$('msg').className=e?'err':''},b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),bekle=n=>new Promise(r=>setTimeout(r,n));
+let depo='';fetch('veri.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{depo=v.depo;const[s,d]=depo.split('/');$('depo').textContent=d;$('git').href='https://github.com/settings/personal-access-tokens/new?'+new URLSearchParams({name:'Bakır zam takibi',description:'Şifreyle zam girişi',target_name:s,expires_in:'365',issues:'write'})}).catch(()=>say('Sayfa yüklenemedi, yenileyin.',1));
+// 12 rastgele karakter (60 bit): anahtarın şifreli hali herkese açık olduğundan şifre tahmin edilemez olmalı
+const uret=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>'abcdefghjkmnpqrstuvwxyz234567890'[x%32]||'z').join('').replace(/(.{4})(?=.)/g,'$1-');
+$('kur').onclick=async()=>{
+ const t=$('tok').value.trim();if(!/^github_pat_\w{30,}$/.test(t))return say('github_pat_ ile başlayan anahtarın tamamını yapıştırın.',1);
+ $('kur').disabled=true;say('Anahtar deneniyor…');
+ try{
+  const sifre=uret(),tuz=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(sifre.replace(/-/g,'')),'PBKDF2',false,['deriveKey']);
+  const d=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:tuz,iterations:600000},k,{name:'AES-GCM',length:256},false,['encrypt']);
+  const veri=await crypto.subtle.encrypt({name:'AES-GCM',iv},d,new TextEncoder().encode(t));
+  const gh=async(y,e)=>{const r=await fetch('https://api.github.com/repos/'+depo+y,{cache:'no-store',...e,headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}});if(!r.ok)throw Error(r.status===401?'Anahtar geçersiz.':'Anahtarın bu depoda Issues: Read and write izni yok.');return r.json()};
+  const i=await gh('/issues',{method:'POST',body:JSON.stringify({title:'Sayfa anahtarı',body:JSON.stringify({tuz:b64(tuz),iv:b64(iv),veri:b64(veri)})})});
+  if(i.user.login!==depo.split('/')[0])throw Error('Anahtar sayfa sahibinin hesabından oluşturulmalı.');
+  $('tok').value='';$('sifre').textContent=sifre;$('son').hidden=false;
+  const t0=Date.now();let ok=false;while(!ok&&Date.now()-t0<240000){say('Şifre hazır. Sayfaya işleniyor… '+Math.round((Date.now()-t0)/1000)+' sn');await bekle(5000);try{ok=(await gh('/issues/'+i.number)).state==='closed'}catch{}}
+  say(ok?'Şifreli giriş açıldı.':'İşlem uzun sürdü. Birkaç dakika sonra ana sayfada deneyin.',!ok);
+ }catch(e){say(e instanceof TypeError?'Bağlantı kurulamadı.':e.message,1);$('kur').disabled=false}
+};
+}</script></body></html>

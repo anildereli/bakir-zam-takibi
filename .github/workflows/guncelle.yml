@@ -20,7 +20,7 @@ jobs:
       - name: Bekleyen formları işle, fiyatı güncelle
         env: {GH_TOKEN: "${{ github.token }}", FORMLAR: "${{ runner.temp }}/formlar.json", CEVAP: "${{ runner.temp }}/cevap.txt"}
         run: |
-          gh issue list -R "$GITHUB_REPOSITORY" --state open --author "$GITHUB_REPOSITORY_OWNER" --limit 50 --json number,title,body --jq '[.[] | select(.title | startswith("Zam kaydı"))]' > "$FORMLAR"
+          gh issue list -R "$GITHUB_REPOSITORY" --state open --author "$GITHUB_REPOSITORY_OWNER" --limit 50 --json number,title,body --jq '[.[] | select(.title | startswith("Zam kaydı") or startswith("Sayfa anahtarı"))]' > "$FORMLAR"
           node guncelle.mjs
       - name: Kaydet
         run: |
@@ -28,7 +28,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add veri.json
           git diff --cached --quiet || { git commit -m "Veri güncellendi"; git pull --rebase origin main; git push; }
-          mkdir _site && cp index.html veri.json _site/
+          mkdir _site && cp index.html anahtar.html veri.json _site/
       - uses: actions/upload-pages-artifact@v3
       - id: d
         uses: actions/deploy-pages@v4

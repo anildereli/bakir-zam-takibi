@@ -37,6 +37,13 @@ function form(govde) {
   return { tarih, oran: al('Zam oranı').replace(/[\s%]/g, '').replace(',', '.'), islem: al('İşlem').toLocaleLowerCase('tr') };
 }
 
+// Sayfadaki şifreli girişin anahtarı. Yalnızca şifreyle açılabilen metin saklanır.
+function anahtar(govde) {
+  const a = JSON.parse(govde.match(/\{[^}]*\}/)?.[0] || '{}'), b64 = /^[A-Za-z0-9+/]{16,600}={0,2}$/;
+  if (![a.tuz, a.iv, a.veri].every(x => typeof x === 'string' && b64.test(x))) throw new Error('Anahtar anlaşılamadı.');
+  return { tuz: a.tuz, iv: a.iv, veri: a.veri };
+}
+
 async function uygula(v, f) {
   const bas = v.kayit.find(r => r.bas), eski = v.kayit.find(r => !r.bas && r.tarih === f.tarih);
   if (f.islem === 'sil') {
@@ -57,10 +64,13 @@ async function uygula(v, f) {
 }
 
 const v = JSON.parse(fs.readFileSync(DOSYA, 'utf8'));
-// Bekleyen bütün formlar sırayla işlenir: [{number, body}]
+// Bekleyen bütün formlar sırayla işlenir: [{number, title, body}]
 const formlar = process.env.FORMLAR ? JSON.parse(fs.readFileSync(process.env.FORMLAR, 'utf8')) : [], cevap = [];
 for (const f of formlar.sort((a, b) => a.number - b.number)) {
-  let m; try { m = await uygula(v, form(f.body || '')) + ' Sayfa birkaç dakika içinde yenilenir.'; } catch (e) { m = 'Kaydedilmedi: ' + e.message; }
+  let m; try {
+    if (f.title?.startsWith('Sayfa anahtarı')) { v.anahtar = anahtar(f.body || ''); m = 'Şifreli giriş açıldı.'; }
+    else m = await uygula(v, form(f.body || ''));
+  } catch (e) { m = 'Kaydedilmedi: ' + e.message; }
   console.log(m); cevap.push(`${f.number}\t${m}\n`);
 }
 if (process.env.CEVAP) fs.writeFileSync(process.env.CEVAP, cevap.join(''));

@@ -33,8 +33,9 @@ article{padding-block:16px;border-top:1px solid var(--line);break-inside:avoid}.
 <section id="form"><h2 id="fb">Zam geldi, karşılaştır</h2><form novalidate id="f"><div class="grid">
 <label id="ltar"><span id="tarad">Zam tarihi</span><input id="tarih" type="date"></label><label id="lpct">Gelen zam oranı (%)<input id="pct" inputmode="decimal" placeholder="örn. 12,5" autocomplete="off"></label>
 </div>
-<div class="row"><button class="ana" id="kay">GitHub’da onayla ve kaydet</button><button type="button" id="vaz" hidden>Vazgeç</button></div>
-<p class="note">Dolu bir GitHub formu açılır, onu göndermeniz yeterlidir. O günün bakır fiyatı otomatik alınır, sayfa birkaç dakika içinde yenilenir. Yalnızca sayfa sahibinin formu kaydedilir.</p></form><p id="msg" role="status"></p></section>
+<div class="grid" id="lsif" style="margin-top:14px" hidden><label>Şifre<input id="sif" type="password" autocomplete="current-password"></label></div>
+<div class="row"><button class="ana" id="kay">Kaydet ve karşılaştır</button><button type="button" id="vaz" hidden>Vazgeç</button></div>
+<p class="note" id="acik">Dolu bir GitHub formu açılır, onu göndermeniz yeterlidir. O günün bakır fiyatı otomatik alınır, sayfa birkaç dakika içinde yenilenir. Yalnızca sayfa sahibinin formu kaydedilir.</p></form><p id="msg" role="status"></p></section>
 <section id="gs"><div class="bar"><h2>Başlangıçtan bugüne artış</h2><div class="seg"><button id="cE" type="button">Euro ile</button><button id="cD" type="button">Dolar ile</button></div></div>
 <div class="key"><span><i style="background:var(--cu)"></i>Bakır fiyatı</span><span><i style="background:var(--zam)"></i>Toplam zam</span></div><svg id="svg" role="img" aria-label="Bakır artışı ve toplam zam"></svg><p id="yorum" style="max-width:70ch"></p></section>
 <section><h2>Kayıtlar</h2><div id="liste"></div><p class="note">Zamlar bileşik hesaplanır: %10 ve ardından %10 zam, toplam %21 eder. Motor maliyeti yalnızca bakırdan oluşmadığı için karşılaştırma bir göstergedir.</p>
@@ -45,13 +46,13 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const nf=(n,d=1)=>n.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d}),p=n=>(n<-.05?'−':'')+'%'+nf(Math.abs(n)),gun=s=>s.split('-').reverse().join('.');
 const dir=n=>Math.abs(n)<.05?'değişmedi':p(Math.abs(n))+(n>0?' arttı':' düştü');
 const fark=(a,b)=>Math.abs(a-b)<.05?'ile aynı':nf(Math.abs(a-b))+' puan '+(a>b?'üstünde':'altında');
-let V=null,euro=true,duz=null;
+let V=null,euro=true,duz=null,mesgul=false;
 const g=(x,y,e)=>((e?x.usd/x.eur:x.usd)/(e?y.usd/y.eur:y.usd)-1)*100;
 const say=(t,e)=>{$('msg').textContent=t;$('msg').className=e?'err':''};
 const hesap=()=>{const a=[...V.kayit].sort((x,y)=>y.bas-x.bas||x.tarih.localeCompare(y.tarih)),b=a[0];let k=1;return!b||!b.bas?[]:a.map((r,i)=>{const q=a[i-1]||r;k*=1+r.pct/100;return{...r,onE:g(r,q,1),onD:g(r,q,0),on:g(r,q,euro),top:g(r,b,euro),tE:g(r,b,1),tD:g(r,b,0),zT:(k-1)*100}})};
 function ciz(){
  const c=hesap(),b=c[0],l=c.at(-1),s=V.son,ol=euro?'euro':'dolar';$('ana').hidden=false;$('ad').textContent=V.baslik+' · bakır zam takibi';
- $('cE').setAttribute('aria-pressed',euro);$('cD').setAttribute('aria-pressed',!euro);$('tarih').max=V.bugun;
+ $('cE').setAttribute('aria-pressed',euro);$('cD').setAttribute('aria-pressed',!euro);$('tarih').max=V.bugun;$('lsif').hidden=!V.anahtar;if(V.anahtar)$('acik').textContent='O günün bakır fiyatı ve euro/dolar kuru otomatik alınır. Kaydetmek için şifre gerekir.';
  if(!b){$('karar').textContent='Başlangıç kaydı bulunamadı';return}
  const z=c.length>1,d=l.zT-l.top;$('gs').hidden=!z;
  $('karar').textContent=!z?'Henüz zam kaydı yok':Math.abs(d)<.05?'Zamlar bakırla aynı hızda':'Zamlar bakır artışının '+fark(l.zT,l.top);
@@ -78,16 +79,39 @@ function grafik(c,b,l){
 }
 const temiz=()=>{duz=null;$('tarih').value=$('pct').value='';$('lpct').hidden=$('ltar').hidden=false;$('vaz').hidden=true;$('fb').textContent='Zam geldi, karşılaştır';$('tarad').textContent='Zam tarihi'};
 // Kayıt, önceden doldurulmuş GitHub formuyla yapılır
-const gonder=(islem,t,o)=>{open('https://github.com/'+V.depo+'/issues/new?'+new URLSearchParams({template:'zam.yml',title:'Zam kaydı '+gun(t),tarih:gun(t),oran:o,islem}),'_blank','noopener');temiz();say('GitHub formu açıldı. Gönderdikten birkaç dakika sonra bu sayfaya dönün.')};
+const API='https://api.github.com/repos/',ikili=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),bekle=n=>new Promise(r=>setTimeout(r,n));
+// Şifre, veri.json içindeki anahtarı bu cihazda açar. Anahtar yalnızca bu depoda form açabilir.
+async function coz(sifre){
+ const a=V.anahtar,k=await crypto.subtle.importKey('raw',new TextEncoder().encode(sifre.toLowerCase().replace(/[^a-z0-9]/g,'')),'PBKDF2',false,['deriveKey']);
+ const d=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:ikili(a.tuz),iterations:600000},k,{name:'AES-GCM',length:256},false,['decrypt']);
+ try{return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ikili(a.iv)},d,ikili(a.veri)))}catch{throw Error('Şifre yanlış.')}
+}
+async function sifreli(islem,t,o){
+ if(mesgul)return;if(!$('sif').value)return say('Önce şifreyi yazın.',1),$('form').scrollIntoView(),$('sif').focus();
+ mesgul=true;$('kay').disabled=true;say('Şifre kontrol ediliyor…');
+ try{
+  const jeton=await coz($('sif').value),gh=async(yol,ek)=>{const r=await fetch(API+V.depo+yol,{cache:'no-store',...ek,headers:{Authorization:'Bearer '+jeton,Accept:'application/vnd.github+json'}});if(!r.ok)throw Error(r.status===401?'Şifrenin süresi dolmuş veya iptal edilmiş. Sayfa sahibi yenilemeli.':'Kayıt gönderilemedi, biraz sonra yeniden deneyin.');return r.json()};
+  try{sessionStorage.sif=$('sif').value}catch{}
+  const i=await gh('/issues',{method:'POST',body:JSON.stringify({title:'Zam kaydı '+gun(t),body:'### Zam tarihi\n\n'+gun(t)+'\n\n### Zam oranı (%)\n\n'+(o||'-')+'\n\n### İşlem\n\n'+islem})});
+  const t0=Date.now();let bitti=false;
+  while(!bitti&&Date.now()-t0<240000){say('Bakır fiyatı alınıyor ve kaydediliyor… '+Math.round((Date.now()-t0)/1000)+' sn. Genellikle bir dakikadan kısa sürer.');await bekle(5000);try{bitti=(await gh('/issues/'+i.number)).state==='closed'}catch{}}
+  if(!bitti)throw Error('Kayıt gönderildi ama işlenmesi uzun sürdü. Birkaç dakika sonra sayfayı yenileyin, yeniden göndermeyin.');
+  const c=await gh('/issues/'+i.number+'/comments'),m=c.at(-1)?.body||'Kaydedildi.',hata=m.startsWith('Kaydedilmedi');
+  if(!hata)temiz();await yukle();say(m,hata);
+ }catch(e){say(e instanceof TypeError?'Bağlantı kurulamadı, internetinizi kontrol edin.':e.message,1)}
+ mesgul=false;$('kay').disabled=false;
+}
+const gonder=(islem,t,o)=>{if(V.anahtar)return sifreli(islem,t,o);open('https://github.com/'+V.depo+'/issues/new?'+new URLSearchParams({template:'zam.yml',title:'Zam kaydı '+gun(t),tarih:gun(t),oran:o,islem}),'_blank','noopener');temiz();say('GitHub formu açıldı. Gönderdikten birkaç dakika sonra bu sayfaya dönün.')};
 $('f').onsubmit=e=>{e.preventDefault();const t=$('tarih').value,x=$('pct').value.replace(/[\s%]/g,'').replace(',','.'),bas=duz&&duz.bas;
  if(!t)return say('Tarihi seçin.',1);if(!bas&&(!x||!isFinite(x)))return say('Zam oranını sayı olarak yazın, örneğin 12,5.',1);if(t>V.bugun)return say('Gelecek bir tarih girilemez.',1);const b=V.kayit.find(r=>r.bas);if(!bas&&b&&t<b.tarih)return say('Zam tarihi başlangıçtan önce olamaz.',1);
  gonder(bas?'başlangıç':'zam',t,bas?'':x.replace('.',','))};
-$('liste').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+$('liste').onclick=e=>{const b=e.target.closest('button');if(!b||mesgul)return;
  if(b.dataset.e){duz=V.kayit.find(r=>r.tarih===b.dataset.e&&r.bas===(b.dataset.b==='1'));$('tarih').value=duz.tarih;$('pct').value=duz.bas?'':String(duz.pct).replace('.',',');$('lpct').hidden=duz.bas;$('ltar').hidden=!duz.bas;$('vaz').hidden=false;$('fb').textContent='Kaydı düzenle';$('tarad').textContent=duz.bas?'Başlangıç tarihi':'Zam tarihi';say('');$('form').scrollIntoView();return}
  if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Silmek için yeniden basın';setTimeout(()=>{delete b.dataset.ok;b.textContent='Sil'},4000);return}
  gonder('sil',b.dataset.s,'')};
 $('vaz').onclick=()=>{temiz();say('')};$('cE').onclick=()=>{euro=true;ciz()};$('cD').onclick=()=>{euro=false;ciz()};$('yaz').onclick=()=>window.print();
 addEventListener('resize',()=>V&&ciz());
 const yukle=async()=>{try{const r=await fetch('veri.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const v=await r.json();v.bugun=new Intl.DateTimeFormat('en-CA').format(new Date());V=v;ciz()}catch{if(!V){$('karar').textContent='Kayıtlar açılamadı';$('alt').textContent='Sayfayı yenileyip yeniden deneyin.'}}};
-yukle();document.addEventListener('visibilitychange',()=>document.hidden||yukle());
+try{$('sif').value=sessionStorage.sif||''}catch{}
+yukle();document.addEventListener('visibilitychange',()=>document.hidden||mesgul||yukle());
 }</script></body></html>
