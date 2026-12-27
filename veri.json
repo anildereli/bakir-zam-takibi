@@ -1,9 +1,27 @@
 {
  "baslik": "Motor markası",
- "depo": "",
+ "depo": "anildereli/bakir-zam-takibi",
  "kayit": [
-  {"tarih": "2026-01-01", "bas": true, "pct": 0, "gun": "2025-12-31", "usd": 12504, "eur": 1.175},
-  {"tarih": "2026-07-07", "bas": false, "pct": 8, "gun": "2026-07-07", "usd": 13309, "eur": 1.1433}
+  {
+   "tarih": "2026-01-01",
+   "bas": true,
+   "pct": 0,
+   "gun": "2025-12-31",
+   "usd": 12504,
+   "eur": 1.175
+  },
+  {
+   "tarih": "2026-07-07",
+   "bas": false,
+   "pct": 8,
+   "gun": "2026-07-07",
+   "usd": 13309,
+   "eur": 1.1433
+  }
  ],
- "son": null
+ "son": {
+  "gun": "2026-12-23",
+  "usd": 11843,
+  "eur": 1.0678
+ }
 }
